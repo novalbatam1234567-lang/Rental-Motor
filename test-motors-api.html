@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Motors API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .motor-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .motor-card img {
+            max-width: 200px;
+            height: auto;
+            border-radius: 8px;
+        }
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Motors API</h1>
+    <div id="result"></div>
+    
+    <script>
+        const API_BASE = 'http://localhost/Lab/api';
+        
+        async function testAPI() {
+            const result = document.getElementById('result');
+            result.innerHTML = '<p>Loading...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/motors.php`);
+                const data = await response.json();
+                
+                console.log('API Response:', data);
+                
+                if (data.success) {
+                    result.innerHTML = `
+                        <div class="success">
+                            <h2>✓ API Working!</h2>
+                            <p>Found ${data.data.length} motors</p>
+                        </div>
+                    `;
+                    
+                    data.data.slice(0, 5).forEach(motor => {
+                        result.innerHTML += `
+                            <div class="motor-card">
+                                <h3>${motor.nama_motor}</h3>
+                                <p><strong>Merk:</strong> ${motor.merk} | <strong>Jenis:</strong> ${motor.jenis} | <strong>CC:</strong> ${motor.cc}</p>
+                                <p><strong>Harga:</strong> Rp ${parseInt(motor.harga_per_hari).toLocaleString('id-ID')}/hari</p>
+                                <p><strong>Status:</strong> ${motor.status}</p>
+                                ${motor.foto ? `<img src="${motor.foto}" alt="${motor.nama_motor}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"><p style="display:none; color: red;">❌ Image failed to load</p>` : '<p>No image</p>'}
+                            </div>
+                        `;
+                    });
+                } else {
+                    result.innerHTML = `<div class="error">❌ API Error: ${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                result.innerHTML = `<div class="error">❌ Fetch Error: ${error.message}</div>`;
+            }
+        }
+        
+        testAPI();
+    </script>
+</body>
+</html>
